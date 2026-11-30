@@ -6,17 +6,17 @@
 <title>GaleraTalkapp</title>
 <meta name="robots" content="noindex">
 <script>
-  // O app saiu do domínio principal e agora fica em app.galeratalkapp.com.br.
-  // Links antigos (/app, /convite/XXXX, /download/windows...) caem aqui e seguem pro mesmo caminho no app.
+  // A landing fica em www.galeratalkapp.com.br e o app em galeratalkapp.com.br/app (Render).
+  // Links que caem aqui por engano (/app, /convite/XXXX, /download/windows...) seguem pro mesmo caminho no app.
   (function () {
     var p = location.pathname;
     if (p === '/sobre' || p === '/sobre/') { location.replace('/' + location.hash); return; }
-    location.replace('https://app.galeratalkapp.com.br' + p + location.search + location.hash);
+    location.replace('https://galeratalkapp.com.br' + p + location.search + location.hash);
   })();
 </script>
 <style>html,body{margin:0;height:100%;background:#000;color:#c9c9d4;font:15px/1.5 system-ui,sans-serif}body{display:grid;place-items:center;text-align:center;padding:24px}a{color:#F201A0}</style>
 </head>
 <body>
-<p>Abrindo o GaleraTalkapp…<br>Se não abrir, <a href="https://app.galeratalkapp.com.br/app">clique aqui</a>.</p>
+<p>Abrindo o GaleraTalkapp…<br>Se não abrir, <a href="https://galeratalkapp.com.br/app">clique aqui</a>.</p>
 </body>
 </html>
