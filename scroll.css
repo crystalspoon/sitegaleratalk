@@ -1,0 +1,8 @@
+/* barra de rolagem preta e simples (sem setinhas) no site e no app */
+@supports not selector(::-webkit-scrollbar){html{scrollbar-color:#3a3a40 #000;scrollbar-width:thin}}
+::-webkit-scrollbar{width:10px;height:10px;background:#000}
+::-webkit-scrollbar-track{background:#000}
+::-webkit-scrollbar-thumb{background:#3a3a40;border-radius:10px;border:2px solid #000}
+::-webkit-scrollbar-thumb:hover{background:#56565e}
+::-webkit-scrollbar-button{display:none;width:0;height:0}
+::-webkit-scrollbar-corner{background:#000}

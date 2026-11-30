@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GaleraTalkapp — a call da galera, com a tela de todo mundo no palco</title>
+<meta name="description" content="Voz, chat e transmissão de tela direto no navegador. Crie um grupo, mande o convite e pronto: sem instalar nada.">
+<meta property="og:title" content="GaleraTalkapp">
+<meta property="og:description" content="A call da galera, com a tela de todo mundo no palco. Voz, chat e tela no navegador.">
+<link rel="icon" href="/favicon.svg?v=4" type="image/svg+xml">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="GaleraTalk">
+<link rel="apple-touch-icon" href="/site/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scrollbar-color:#FFCD01 #000;scrollbar-width:thin}
+html::-webkit-scrollbar{width:12px;height:12px}html::-webkit-scrollbar-track{background:#000}html::-webkit-scrollbar-thumb{background:#FFCD01;border-radius:8px;border:2px solid #000}html::-webkit-scrollbar-thumb:hover{background:#F201A0}
+body{margin:0;background:#000}
+a{color:#FFCD01}a:hover{color:#FFFFFF}
+html,body{cursor:url(/cursor.svg) 5 3,auto}
+.fd-wait{opacity:0;transform:translateY(18px)}
+.fd-in{opacity:1;transform:none;transition:opacity .7s ease,transform .7s ease}
+.btn{transition:transform .18s ease,box-shadow .2s ease,background-position .45s ease,border-color .18s ease}
+.btn:hover{transform:translateY(-3px) scale(1.03)}
+.btn:active{transform:translateY(0) scale(.97)}
+.btn-cta{position:relative;overflow:hidden;background-size:200% 100% !important;background-position:0 0}
+.btn-cta:hover{background-position:100% 0}
+.btn-cta svg{transition:transform .18s ease}
+.btn-cta:hover svg{transform:translateX(5px)}
+.btn-ghost:hover{border-color:#FFCD01 !important;color:#FFCD01 !important}
+/* banner: ocupa a primeira tela inteira (até onde começa a rolagem), com o conteúdo centralizado */
+.tela{min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
+.hero{position:relative;flex:1 0 auto;width:100%;max-width:1160px;margin:0 auto;padding:0 clamp(20px,5vw,48px) 24px;display:flex;flex-wrap:wrap;gap:0 40px;align-items:center;align-content:center;justify-content:center}
+.hero-txt{flex:1 1 360px;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:32px;align-items:center;text-align:center;padding:24px 0}
+.hero-h1{margin:0;width:100%;display:flex;justify-content:center}
+.lp-logo.hero-logo{height:auto;width:min(880px,92vw);max-height:46vh}
+.hero-dl{align-items:center}
+/* banner rosa com o logo chapado: letras brancas, sem contorno nem sombra, APP em caixa azul-marinho */
+.abertura .tela{background:#FF03C4}
+.hero-logo .s,.hero-logo rect:first-of-type{display:none}
+.hero-logo .l path{fill:#fff !important;stroke:none !important}
+.hero-logo rect:last-of-type{fill:#002F84 !important;stroke:none !important}
+.hero .btn-cta{background:#002F84 !important;color:#fff !important}
+.hero-dl p{color:#fff !important}
+.hero-sub{margin:-8px 0 0;max-width:600px;font-size:clamp(17px,1.6vw,21px);line-height:1.4;font-weight:500;color:#fff;text-wrap:pretty}
+.abertura .tela .nav-link{color:#fff !important}
+.abertura .tela .nav-link::after{background:#002F84}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.hero-dl{display:flex;flex-direction:column;gap:12px}
+.hero-dl p{margin:0;font-size:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#DCE3F5}
+.hero-dl div{display:grid;grid-template-columns:repeat(2,max-content);gap:10px}
+.hero-dl .btn-ghost{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:0 20px;border-radius:999px;border:2px solid #fff;color:#fff;text-decoration:none;font-weight:600;font-size:15px}
+/* tela de abertura: azul do Galera Talk com brilho rosa embaixo, controle em branco com sombra amarela e dica de rolagem */
+.intro{position:fixed;inset:0;z-index:60;pointer-events:none;color:#fff;text-align:center;overflow:hidden}
+.intro-svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.intro-in{position:absolute;left:0;right:0;top:var(--ty,60%);display:flex;flex-direction:column;align-items:center;gap:22px;padding:0 24px;opacity:var(--to,1);transform:translateY(calc((1 - var(--to,1))*-30px))}
+.abertura{position:relative}
+.abertura .tela{position:sticky !important;top:0;opacity:var(--f,1)}
+.abertura-vao{height:100vh;height:100svh}
+.sem-abertura .abertura-vao{display:none}
+.so-cel{display:none}@media (hover:none) and (pointer:coarse){.so-desk{display:none}.so-cel{display:inline}}
+.intro-frase{margin:0;font-family:Poppins,system-ui,sans-serif;font-weight:600;font-size:clamp(18px,2.4vw,24px);letter-spacing:.01em;text-wrap:balance}
+.intro-rolar{display:flex;flex-direction:column;align-items:center;gap:10px;color:#fff;text-decoration:none;padding:8px}
+.intro-rolar:hover{color:#fff}
+.intro-rolar:focus-visible{outline:2px solid #fff;outline-offset:6px;border-radius:16px}
+.intro-mouse{position:relative;display:block;width:28px;height:46px;border:2.5px solid #fff;border-radius:16px}
+.intro-mouse i{position:absolute;left:50%;top:8px;width:4px;height:9px;margin-left:-2px;border-radius:3px;background:#fff;animation:mouseWheel 1.6s ease-in-out infinite}
+.intro-seta{display:block;width:12px;height:12px;border-right:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:rotate(45deg);animation:setaDesce 1.6s ease-in-out infinite}
+@keyframes ctlFloat{0%,100%{translate:0 0}50%{translate:0 -10px}}
+@keyframes mouseWheel{0%{transform:translateY(0);opacity:0}20%{opacity:1}80%{transform:translateY(14px);opacity:0}100%{transform:translateY(14px);opacity:0}}
+@keyframes setaDesce{0%,100%{opacity:.35;translate:0 0}50%{opacity:1;translate:0 4px}}
+@media (prefers-reduced-motion:reduce){.intro-mouse i,.intro-seta{animation:none}.intro-mouse i{opacity:1}}
+.nav-link{position:relative}
+.nav-link::after{content:"";position:absolute;left:0;bottom:6px;width:100%;height:2px;border-radius:2px;background:#F201A0;transform:scaleX(0);transform-origin:left;transition:transform .22s ease}
+.nav-link:hover::after,.nav-link:focus-visible::after{transform:scaleX(1)}
+@media (prefers-reduced-motion:reduce){.btn,.btn-cta svg,.nav-link::after{transition:none}.btn:hover,.btn:active{transform:none}}
+#lpRoot{overflow-x:clip}
+.stk-host{position:relative}
+/* música de fundo da landing page: botão fixo no canto */
+.musica{position:fixed;left:clamp(14px,2vw,24px);bottom:clamp(14px,2vw,24px);z-index:60;display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 18px 0 14px;border-radius:999px;border:2px solid #fff;background:#000;color:#fff;font:600 14px/1 Poppins,system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 28px -8px rgba(0,0,0,.7);transition:border-color .18s ease,transform .18s ease}
+.musica:hover{border-color:#FFCD01;transform:translateY(-2px)}
+.musica:focus-visible{outline:2px solid #FFCD01;outline-offset:3px}
+.musica svg{flex:none}
+.musica .m-on{display:none}
+.musica[aria-pressed="true"] .m-on{display:block}
+.musica[aria-pressed="true"] .m-off{display:none}
+.musica .m-bars{display:none;align-items:flex-end;gap:2px;height:14px}
+.musica[aria-pressed="true"] .m-bars{display:inline-flex}
+.musica .m-bars i{width:3px;border-radius:2px;background:#FFCD01;animation:mBar 0.9s ease-in-out infinite}
+.musica .m-bars i:nth-child(2){animation-delay:-.3s}.musica .m-bars i:nth-child(3){animation-delay:-.6s}
+@keyframes mBar{0%,100%{height:4px}50%{height:14px}}
+@media (max-width:520px){.musica .m-txt{display:none}.musica{padding:0 14px}}
+@media (prefers-reduced-motion:reduce){.musica,.musica .m-bars i{transition:none;animation:none}.musica .m-bars i{height:10px}}
+/* Mesa de RPG: mapa medieval no fundo, máscara preta e grade por cima */
+#rpg{background-color:#000;background-image:linear-gradient(rgba(255,255,255,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.09) 1px,transparent 1px),linear-gradient(rgba(0,0,0,.88),rgba(0,0,0,.88)),url(/site/mapa-rpg.webp);background-size:48px 48px,48px 48px,cover,cover;background-position:center;background-repeat:repeat,repeat,no-repeat,no-repeat}
+#rpg div[aria-hidden="true"]>div{box-shadow:0 28px 60px -8px rgba(0,0,0,.9),0 10px 24px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.06)}
+svg[width="18"]{flex:none}
+.dl-grid a{white-space:nowrap}
+@media (max-width:560px){.dl-grid{grid-auto-flow:row!important;grid-template-rows:none!important;grid-template-columns:min(100%,300px)!important}}
+/* ===== identidade Galera Talk (a mesma do app): azul, preto, amarelo e rosa ===== */
+.gt-titulo{font-weight:800 !important;color:#fff}
+.gt-card{background:#000 !important;border:0 !important;border-radius:0 !important;box-shadow:9px 11px 0 #FFCD01}
+.btn-cta{background:#F201A0 !important;color:#000 !important;font-weight:800 !important;text-transform:uppercase;letter-spacing:.02em}
+.btn-cta:hover{box-shadow:0 5px 0 #FFCD01}
+.lp-logo{display:block;height:58px;width:auto;overflow:visible}
+.lp-logo .l path{fill:#fff;stroke:#000;stroke-width:14px;stroke-linejoin:round;paint-order:stroke}
+.lp-logo .s path{fill:#FFCC30;stroke:#FFCC30;stroke-width:14px;stroke-linejoin:round}
+.tela{background:#09307F}
+.lp-glitch{position:absolute;inset:0;pointer-events:none;overflow:hidden;mix-blend-mode:screen;background:#000;opacity:.5}
+.lp-glitch i{position:absolute;top:-6%;bottom:-6%;left:0;width:calc(200% + 2px);background:url(/site/auth/glitch.svg) 0 0/50% 100% repeat-x;mix-blend-mode:screen;animation:lpCorre 16s linear infinite}
+.lp-glitch i:last-child{scale:1 -1;filter:hue-rotate(-125deg) saturate(1.4);opacity:.3;animation-duration:10s;animation-direction:reverse}
+@keyframes lpCorre{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.lp-glitch i{animation:none}}
+.pular{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+</style>
+<link rel="stylesheet" href="/scroll.css">
+<style>
+.gm-desk{font-size:1cqw}.gm-phone{font-size:4cqw} /* o texto solto segue o tamanho da tela (senão a linha fica alta e o nome desce) */
+/* telas animadas do app (computador e celular) no visual atual: preto, azul #002C82 e rosa #F201A0 */
+.gm-desk{container-type:inline-size;aspect-ratio:1440/900;background:#000;color:#e9e9f2;display:flex;flex-direction:column;font-family:Poppins,system-ui,sans-serif;overflow:hidden}
+.gm-desk svg{width:1.3cqw;height:1.3cqw;flex:none}
+.gm-rail{align-self:center;display:flex;align-items:center;gap:1.2cqw;margin:1.2cqw 0 1cqw;padding:.7cqw 1.4cqw;border-radius:999px;background:#0e0e11;border:1px solid #1f1f25}
+.gm-logo svg{width:3cqw;height:3cqw;display:block}
+.gm-grp,.gm-plus,.gm-ico{width:3cqw;height:3cqw;border-radius:30%;display:grid;place-items:center;font-size:1.1cqw;font-weight:700}
+.gm-grp{background:#3ECF8E;color:#062;box-shadow:0 0 0 .25cqw #000,0 0 0 .45cqw #fff}.gm-plus{border:1px dashed #44444c;color:#aaa;font-size:1.8cqw;font-weight:400}.gm-ico{color:#9a9cb3}
+.gm-body{flex:1;min-height:0;display:grid;grid-template-columns:19% 1fr 15%;gap:.8cqw;padding:0 1cqw 1cqw}
+.gm-side,.gm-main,.gm-mem{background:#0b0b0d;border:1px solid #1d1d22;border-radius:1.1cqw;min-height:0;overflow:hidden}
+.gm-side{display:flex;flex-direction:column;gap:.45cqw;padding:1.2cqw .9cqw}
+.gm-gname{font-weight:700;font-size:1.15cqw;line-height:1.2;margin-bottom:.4cqw}.gm-gname small{display:block;font-weight:400;font-size:.85cqw;color:#8f8f9a}
+.gm-sec{margin:.8cqw 0 .2cqw;font-size:.75cqw;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6f7186}
+.gm-ch{display:flex;align-items:center;gap:.5cqw;padding:.55cqw .7cqw;border-radius:.6cqw;font-size:1cqw;color:#a9a9b6}
+.gm-ch.on{background:#002C82;color:#fff}.gm-cnt{margin-left:auto;font-style:normal;font-size:.8cqw;padding:.1cqw .5cqw;border-radius:999px;background:#1b1b22;color:#aaa}
+.gm-vu{display:flex;align-items:center;gap:.6cqw;padding:.25cqw .7cqw .25cqw 1.6cqw;font-size:.95cqw;color:#d6d6de}
+.gm-mem .gm-vu{padding-left:.4cqw}
+.gm-av{width:1.9cqw;height:1.9cqw;border-radius:30%;display:grid;place-items:center;font-size:.85cqw;font-weight:700;color:#fff;flex:none}
+.gm-talk{animation:gmTalk 1.1s ease-in-out infinite}.gm-talk2{animation:gmTalk 1.3s ease-in-out .5s infinite}
+@keyframes gmTalk{0%,100%{box-shadow:0 0 0 .15cqw #3ECF8E}50%{box-shadow:0 0 0 .3cqw #3ECF8E,0 0 1cqw #3ECF8E}}
+.gm-music{margin-top:auto;display:flex;justify-content:space-between;padding:.7cqw .9cqw;border-radius:.8cqw;background:#101014;border:1px solid #1f1f25;font-size:.95cqw;color:#c9c9d4}
+.gm-voice{padding:.8cqw .9cqw;border-radius:.8cqw;background:rgba(62,207,142,.08);border:1px solid rgba(62,207,142,.35)}.gm-voice b{color:#3ECF8E;font-size:.95cqw}.gm-voice small{display:block;font-size:.8cqw;color:#9a9aa6}
+.gm-bar{display:flex;justify-content:space-around;padding:.7cqw;border-radius:.8cqw;background:#101014;color:#F201A0}
+.gm-main{display:flex;flex-direction:column}
+.gm-head{display:flex;align-items:center;gap:.8cqw;padding:1cqw 1.3cqw;border-bottom:1px solid #1d1d22}.gm-head b{font-size:1.2cqw}.gm-head small{font-size:.85cqw;color:#8f8f9a}
+.gm-acts{margin-left:auto;display:flex;gap:.6cqw;color:#c9cad8}.gm-acts i{display:grid;place-items:center;width:2.4cqw;height:2.4cqw;border-radius:.6cqw}
+.gm-strip{display:flex;align-items:center;flex-wrap:wrap;gap:.6cqw;padding:.8cqw 1.3cqw;border-bottom:1px solid #1d1d22;font-size:.95cqw;color:#d6d6de}
+.gm-pill{display:inline-flex;align-items:center;gap:.4cqw;padding:.25cqw .6cqw .25cqw .3cqw;border-radius:999px;background:#141418}
+.gm-ok{margin-left:auto;font-size:.8cqw;color:#3ECF8E;padding:.25cqw .8cqw;border-radius:999px;border:1px solid rgba(62,207,142,.4)}
+.gm-msgs{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;gap:1cqw;padding:1.2cqw 1.6cqw}
+.gm-day{align-self:center;margin:0;font-size:.8cqw;color:#7d7d88}
+.gm-msg{display:flex;gap:.9cqw;align-items:flex-start}.gm-msg .gm-av{width:2.6cqw;height:2.6cqw;font-size:1.1cqw;border-radius:50%}
+.gm-msg b{font-size:1.05cqw}.gm-msg small{font-size:.8cqw;color:#7d7d88}.gm-msg p{margin:.15cqw 0 0;font-size:1.05cqw;color:#e9e9f2}
+.gm-typing{font-size:.85cqw;color:#8f8f9a;display:flex;align-items:center;gap:.25cqw;height:1.4cqw}
+.gm-typing i{width:.4cqw;height:.4cqw;border-radius:50%;background:#8f8f9a;animation:gmDot 1s infinite}.gm-typing i:nth-child(2){animation-delay:.15s}.gm-typing i:nth-child(3){animation-delay:.3s}
+@keyframes gmDot{0%,100%{opacity:.25;transform:none}50%{opacity:1;transform:translateY(-.2cqw)}}
+.gm-input{margin:0 1.3cqw 1.2cqw;padding:1cqw 1.2cqw;border-radius:.8cqw;background:#111115;border:1px solid #1f1f25;font-size:1cqw;color:#7d7d88}
+.gm-mem{padding:1.2cqw .9cqw}
+.gm-phone{container-type:inline-size;width:100%;aspect-ratio:390/800;background:#000;display:flex;flex-direction:column;font-family:Poppins,system-ui,sans-serif;color:#F4F4F6}
+.gp-head{display:flex;align-items:center;gap:2.6cqw;padding:5cqw 4.5cqw 3.5cqw;border-bottom:1px solid #1f1f25}.gp-head b{font-size:4.6cqw}.gp-head span{margin-left:auto;font-size:3.3cqw;color:#3ECF8E}
+.gp-msgs{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;gap:2.6cqw;padding:3.5cqw;overflow:hidden}
+.gp-in{align-self:flex-start;max-width:80%}.gp-in small{display:block;font-size:3.2cqw;color:#AFAEB9;margin:0 0 .8cqw 1.5cqw}
+.gp-in p,.gp-out p{margin:0;padding:2.4cqw 3.4cqw;font-size:4cqw;line-height:1.3}
+.gp-in p{background:#1c1c22;border-radius:4cqw 4cqw 4cqw 1cqw}
+.gp-out{align-self:flex-end;max-width:80%}.gp-out p{background:#F201A0;color:#fff;border-radius:4cqw 4cqw 1cqw 4cqw}
+.gp-input{margin:2cqw 3cqw 4cqw;padding:2.8cqw 3.8cqw;border-radius:999px;background:#141418;color:#8C8B96;font-size:3.8cqw;display:flex;justify-content:space-between}.gp-send{color:#F201A0}
+.gm-m1{animation:gmIn1 16s linear infinite both}@keyframes gmIn1{0%,6%{opacity:0;transform:translateY(1.2cqw)}9%,92%{opacity:1;transform:none}97%,100%{opacity:0;transform:none}}
+.gm-m2{animation:gmIn2 16s linear infinite both}@keyframes gmIn2{0%,22%{opacity:0;transform:translateY(1.2cqw)}25%,92%{opacity:1;transform:none}97%,100%{opacity:0;transform:none}}
+.gm-m3{animation:gmIn3 16s linear infinite both}@keyframes gmIn3{0%,38%{opacity:0;transform:translateY(1.2cqw)}41%,92%{opacity:1;transform:none}97%,100%{opacity:0;transform:none}}
+.gm-m4{animation:gmIn4 16s linear infinite both}@keyframes gmIn4{0%,54%{opacity:0;transform:translateY(1.2cqw)}57%,92%{opacity:1;transform:none}97%,100%{opacity:0;transform:none}}
+.gp-m1{animation:gpIn1 16s linear infinite both}@keyframes gpIn1{0%,8%{opacity:0;transform:translateY(1.2cqw)}11%,92%{opacity:1;transform:none}97%,100%{opacity:0;transform:none}}
+.gp-m2{animation:gpIn2 16s linear infinite both}@keyframes gpIn2{0%,20%{opacity:0;transform:translateY(1.2cqw)}23%,92%{opacity:1;transform:none}97%,100%{opacity:0;transform:none}}
+.gp-m3{animation:gpIn3 16s linear infinite both}@keyframes gpIn3{0%,34%{opacity:0;transform:translateY(1.2cqw)}37%,92%{opacity:1;transform:none}97%,100%{opacity:0;transform:none}}
+.gp-m4{animation:gpIn4 16s linear infinite both}@keyframes gpIn4{0%,48%{opacity:0;transform:translateY(1.2cqw)}51%,92%{opacity:1;transform:none}97%,100%{opacity:0;transform:none}}
+.gp-m5{animation:gpIn5 16s linear infinite both}@keyframes gpIn5{0%,60%{opacity:0;transform:translateY(1.2cqw)}63%,92%{opacity:1;transform:none}97%,100%{opacity:0;transform:none}}
+.gp-m6{animation:gpIn6 16s linear infinite both}@keyframes gpIn6{0%,72%{opacity:0;transform:translateY(1.2cqw)}75%,92%{opacity:1;transform:none}97%,100%{opacity:0;transform:none}}
+.gm-typing{animation:gmTy 16s linear infinite both}@keyframes gmTy{0%,12%{opacity:0}14%,20%{opacity:1}22%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.gm-desk *,.gm-phone *{animation:none!important;opacity:1!important;transform:none!important}.gm-typing{display:none}}
+</style>
+<style>/* mais respiro entre as seções da página */
+section.stk-host{margin-top:clamp(56px,8vw,128px)!important}
+section.stk-host + footer,section.stk-host:last-of-type{margin-bottom:clamp(40px,6vw,96px)}</style>
+</head>
+<body>
+<a href="#topo" class="pular" id="pular">Pular para o conteúdo</a>
+<div id="lpRoot" style="background: #000; color: #F4F4F6; font-family: Poppins, system-ui, sans-serif; font-size: 17px; line-height: 1.36">
+
+<div class="intro" id="intro" aria-hidden="true">
+<svg class="intro-svg" id="introSvg" focusable="false">
+<defs>
+<linearGradient id="igL" x1="0.2" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#061F5C"/><stop offset=".45" stop-color="#09307F"/><stop offset="1" stop-color="#0B3A99"/></linearGradient>
+<radialGradient id="igR" cx=".5" cy="1.08" r=".7"><stop offset="0" stop-color="#F201A0" stop-opacity=".6"/><stop offset="1" stop-color="#F201A0" stop-opacity="0"/></radialGradient>
+<mask id="igM" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+<rect x="0" y="0" width="100%" height="100%" fill="#fff"/>
+<path id="igHole" fill="#000" opacity="0" d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/>
+</mask>
+</defs>
+<g mask="url(#igM)"><rect x="0" y="0" width="100%" height="100%" fill="url(#igL)"/><rect x="0" y="0" width="100%" height="100%" fill="url(#igR)"/></g>
+<g id="igLine" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path id="igDpad" vector-effect="non-scaling-stroke" d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path vector-effect="non-scaling-stroke" d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></g>
+</svg>
+<div class="intro-in" id="introIn">
+<p class="intro-frase"><span class="so-desk">Scroll para ter o seu controle</span><span class="so-cel">Puxe para baixo para ter o seu controle</span></p>
+<span class="intro-rolar" aria-hidden="true"><span class="intro-seta"></span></span>
+</div>
+</div>
+<noscript><style>.intro{display:none}</style></noscript>
+<script>
+// abertura: conforme a pessoa rola, o controle cresce e o site aparece por dentro dele, com o banner surgindo em fade
+(function () {
+  var root = document.documentElement, ov = document.getElementById('intro'); if (!ov) return;
+  var hole = document.getElementById('igHole'), line = document.getElementById('igLine'), dpad = document.getElementById('igDpad'), inn = document.getElementById('introIn');
+  var tela = null;
+  var calma = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // quem pede menos movimento (ou o celular em economia de bateria) também vê o controle; só que ele não cresce: a abertura some em fade
+  // sempre começa do topo, senão o celular volta pra posição de antes e pula a abertura
+  try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
+  if (!location.hash) window.scrollTo(0, 0);
+  var W = 0, H = 0, s0 = 8, cy0 = 0, sF = 400, pend = false, fim = false;
+  function medir() {
+    W = window.innerWidth; H = window.innerHeight;
+    s0 = Math.min(240, Math.max(150, W * 0.24)) / 20;
+    cy0 = H * 0.42;
+    line.setAttribute('stroke-width', (1.5 * s0).toFixed(1));
+    sF = Math.max(W, H) / 3.2;
+    inn.style.setProperty('--ty', (cy0 + s0 * 7 + 34) + 'px');
+  }
+  function f() {
+    pend = false;
+    if (!tela) tela = document.querySelector('.abertura .tela'); if (!tela) return;
+    var p = Math.min(1, Math.max(0, (window.scrollY || 0) / H));
+    if (p >= 1) { if (!fim) { fim = true; ov.style.display = 'none'; tela.style.setProperty('--f', 1); } return; }
+    if (fim) { fim = false; ov.style.display = ''; }
+    var e = calma ? 0 : Math.pow(p, 0.9);
+    ov.style.opacity = calma ? (1 - p).toFixed(3) : '';
+    var s = s0 * Math.pow(sF / s0, e);
+    var cy = cy0 + (H / 2 - cy0) * e;
+    var t = 'translate(' + (W / 2) + ' ' + cy + ') scale(' + s + ') translate(-12 -12)';
+    hole.setAttribute('transform', t); line.setAttribute('transform', t);
+    line.style.filter = 'drop-shadow(' + (6 / s).toFixed(3) + 'px ' + (7 / s).toFixed(3) + 'px 0 #FFCD01)'; // sombra amarela sempre do mesmo tamanho na tela
+    hole.setAttribute('opacity', calma ? 0 : Math.min(1, p / 0.08).toFixed(3));
+    line.style.opacity = 1;
+    dpad.style.opacity = calma ? 1 : Math.max(0, 1 - p / 0.12).toFixed(3);
+    inn.style.setProperty('--to', Math.max(0, 1 - p / 0.1).toFixed(3));
+    tela.style.setProperty('--f', Math.min(1, Math.max(0, (p - 0.05) / 0.55)).toFixed(3));
+  }
+  function req() { if (!pend) { pend = true; requestAnimationFrame(f); } }
+  window.addEventListener('scroll', req, { passive: true });
+  // um scroll só abre a página: o primeiro giro da rodinha, deslize no celular ou tecla pra baixo faz a abertura inteira sozinha
+  var anim = false;
+  function noInicio() { return (window.scrollY || 0) < H * 0.98; }
+  function irPara(y) { try { window.scrollTo({ top: y, left: 0, behavior: 'instant' }); } catch (x) { window.scrollTo(0, y); } }
+  function abrir() {
+    if (anim || !noInicio()) return;
+    anim = true;
+    var y0 = window.scrollY || 0, t0 = performance.now(), dur = calma ? 450 : 1200;
+    function passo(t) {
+      var k = Math.min(1, (t - t0) / dur);
+      var e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      irPara(y0 + (H - y0) * e); f();
+      if (k < 1) requestAnimationFrame(passo); else { anim = false; irPara(Math.ceil(H)); f(); }
+    }
+    requestAnimationFrame(passo);
+  }
+  window.addEventListener('wheel', function (e) {
+    if (anim) { e.preventDefault(); return; }
+    if (e.deltaY > 0 && noInicio()) { e.preventDefault(); abrir(); }
+  }, { passive: false });
+  var toqueY = null;
+  window.addEventListener('touchstart', function (e) { toqueY = e.touches[0].clientY; }, { passive: true });
+  window.addEventListener('touchmove', function (e) {
+    if (anim) { e.preventDefault(); return; }
+    if (toqueY === null || !noInicio()) return;
+    if (toqueY - e.touches[0].clientY > 6) { e.preventDefault(); toqueY = null; abrir(); }
+  }, { passive: false });
+  window.addEventListener('keydown', function (e) {
+    var k = e.key; if (!(k === 'ArrowDown' || k === 'PageDown' || k === ' ' || k === 'Spacebar')) return;
+    var t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(t.tagName))) return;
+    if (anim) { e.preventDefault(); return; }
+    if (noInicio()) { e.preventDefault(); abrir(); }
+  });
+  // teclado e leitor de tela: a abertura só enfeita; ao focar qualquer coisa do site (Tab, link de pular), ela é deixada pra trás
+  function pularAbertura() { if ((window.scrollY || 0) < H * 0.98) { window.scrollTo(0, Math.ceil(H)); f(); } }
+  // só pula com foco de teclado (:focus-visible); um toque no celular que acerta um botão escondido atrás da abertura não conta
+  document.addEventListener('focusin', function (e) { var t = e.target; if (ov.contains(t) || t === document.body || t === document.documentElement || (t.closest && t.closest('#gt-cookies'))) return; var kb = true; try { kb = t.matches(':focus-visible'); } catch (x) {} if (kb) pularAbertura(); });
+  var pl = document.getElementById('pular'); if (pl) pl.addEventListener('click', function () { pularAbertura(); });
+  window.addEventListener('resize', function () { medir(); req(); });
+  medir(); f();
+  document.addEventListener('DOMContentLoaded', function () { medir(); f(); });
+  window.addEventListener('load', function () { medir(); f(); });
+})();
+</script>
+<main id="conteudo">
+<div class="abertura">
+<div class="stk-host tela" style="position: relative; overflow: hidden">
+<div class="lp-glitch" aria-hidden="true"><i></i><i></i></div>
+<header style="position: relative; max-width: 1160px; margin: 0 auto; padding: 24px clamp(20px, 5vw, 48px); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px 32px">
+<nav aria-label="Seções" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 28px">
+<a href="#recursos" class="nav-link" style="color: #C4C3CC; text-decoration: none; font-weight: 500; padding: 12px 0">Recursos</a>
+<a href="#rpg" class="nav-link" style="color: #C4C3CC; text-decoration: none; font-weight: 500; padding: 12px 0">Mesa de RPG</a>
+<a href="#perfil" class="nav-link" style="color: #C4C3CC; text-decoration: none; font-weight: 500; padding: 12px 0">Perfil</a>
+<a href="https://app.galeratalkapp.com.br/app" class="btn btn-ghost" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 999px; border: 2px solid #FFFFFF; color: #FFFFFF; text-decoration: none; font-weight: 600">Abrir o app</a>
+</nav>
+</header>
+
+<section data-gl="1" id="topo" class="hero">
+<div class="hero-txt">
+<h1 class="hero-h1"><span class="sr-only">GaleraTalkApp</span><svg class="lp-logo hero-logo" viewBox="420 296 1090 510" aria-hidden="true"> <defs><linearGradient id="lpAppHero" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e40aa8"/><stop offset="1" stop-color="#b10e98"/></linearGradient></defs> <g> <rect x="1130.4" y="593.2" width="349" height="172" rx="30" fill="#ffcc30" stroke="#ffcc30" stroke-width="8"/> <rect x="1122" y="582" width="349" height="172" rx="30" fill="url(#lpAppHero)" stroke="#000" stroke-width="8"/> <g fill="#fff"><path d="M1191.3 669.2 1204.1 636.2H1204.6L1205.5 669.2ZM1195.1 608.0C1193.2 608.0 1191.8 608.4 1190.8 609.2C1189.9 609.9 1189.0 611.2 1188.2 612.9L1149.5 704.3C1148.9 706.0 1148.8 707.4 1149.5 708.4C1150.1 709.4 1151.2 709.9 1152.8 709.9H1173.0C1175.8 709.9 1177.8 708.3 1179.2 705.3L1183.6 693.5H1204.6L1205.1 705.3C1205.1 708.3 1206.7 709.9 1210.1 709.9H1229.4C1232.8 709.9 1234.4 708.0 1234.1 704.3L1227.7 612.9C1227.4 609.6 1225.4 608.0 1221.8 608.0Z"/><path d="M1279.0 658.2 1283.6 632.9H1289.8C1293.0 632.9 1295.3 633.4 1296.7 634.4C1298.0 635.4 1298.7 637.1 1298.7 639.5C1298.7 640.9 1298.5 642.9 1298.0 645.6C1297.2 650.4 1295.9 653.8 1294.1 655.6C1292.4 657.3 1289.5 658.2 1285.4 658.2ZM1265.5 709.9C1268.5 709.9 1270.3 708.2 1270.8 705.0L1274.7 683.0H1282.5C1296.2 683.0 1306.5 680.2 1313.4 674.6C1320.3 669.1 1324.9 659.4 1327.1 645.6C1327.8 641.8 1328.1 638.2 1328.1 634.6C1328.1 625.0 1325.2 618.2 1319.5 614.1C1313.7 610.0 1304.9 608.0 1293.0 608.0H1263.8C1260.7 608.0 1258.9 609.6 1258.3 612.9L1242.0 705.0C1241.5 708.2 1243.0 709.9 1246.5 709.9Z"/><path d="M1363.9 658.2 1368.5 632.9H1374.7C1377.9 632.9 1380.2 633.4 1381.6 634.4C1382.9 635.4 1383.6 637.1 1383.6 639.5C1383.6 640.9 1383.4 642.9 1382.9 645.6C1382.1 650.4 1380.8 653.8 1379.0 655.6C1377.3 657.3 1374.4 658.2 1370.3 658.2ZM1350.4 709.9C1353.4 709.9 1355.2 708.2 1355.7 705.0L1359.6 683.0H1367.4C1381.1 683.0 1391.4 680.2 1398.3 674.6C1405.2 669.1 1409.8 659.4 1412.0 645.6C1412.7 641.8 1413.0 638.2 1413.0 634.6C1413.0 625.0 1410.1 618.2 1404.4 614.1C1398.6 610.0 1389.8 608.0 1377.9 608.0H1348.7C1345.6 608.0 1343.8 609.6 1343.2 612.9L1326.9 705.0C1326.4 708.2 1327.9 709.9 1331.4 709.9Z"/></g> </g> <g class="s" transform="translate(8.4 11.2)"><path d="M598.5 323.2H486.6C475.6 323.3 466.5 331.9 465.8 342.9L456.0 511.0C455.7 516.2 457.5 521.2 461.0 524.9C464.5 528.7 469.4 530.8 474.6 530.7H586.5C597.5 530.6 606.5 522.0 607.3 511.0L608.1 497.3L608.7 486.7L611.4 441.0L613.0 412.9H538.4L536.7 441.0H546.0L542.8 497.3H543.1C541.8 502.4 537.2 505.9 531.9 506.0C529.1 506.0 526.4 504.9 524.4 502.8C522.5 500.7 521.5 497.9 521.7 495.1L529.6 358.8C530.0 352.7 535.0 348.0 541.1 347.9C544.0 347.9 546.7 349.0 548.6 351.1C550.6 353.2 551.6 356.0 551.4 358.8L550.3 377.7L615.0 377.7L617.0 342.9C617.4 337.7 615.6 332.7 612.1 329.0C608.6 325.2 603.6 323.1 598.5 323.2Z"/><path d="M768.7 323.9H656.9C645.9 324.1 636.8 332.6 636.0 343.6L626.3 511.0C626.0 516.2 627.8 521.2 631.3 524.9C634.8 528.7 639.7 530.8 644.9 530.7H689.9L694.4 453.6H716.2L711.7 530.7H756.8C767.8 530.6 776.8 522.0 777.6 511.0L787.3 343.6C787.7 338.5 785.9 333.4 782.3 329.7C778.8 326.0 773.9 323.9 768.7 323.9ZM695.9 427.3 699.5 365.2C699.9 359.2 704.9 354.4 711.0 354.3C713.9 354.3 716.6 355.5 718.6 357.5C720.5 359.6 721.5 362.4 721.3 365.2L717.7 427.3Z"/><path d="M884.8 495.1C884.4 501.2 879.3 505.9 873.2 506.0C870.4 506.0 867.7 504.9 865.7 502.8C863.8 500.7 862.8 497.9 863.0 495.1L872.9 323.2H827.9C816.9 323.3 807.8 331.9 807.1 342.9L797.3 511.0C797.0 516.2 798.8 521.2 802.3 524.9C805.8 528.7 810.7 530.8 815.9 530.7H913.9C924.9 530.6 934.0 522.0 934.7 511.0L936.2 486.7H885.3Z"/><path d="M1081.2 323.2H969.3C958.3 323.3 949.3 331.9 948.5 342.9L938.8 511.0C938.4 516.2 940.2 521.2 943.7 524.9C947.2 528.7 952.2 530.8 957.3 530.7H1069.2C1080.2 530.6 1089.3 522.0 1090.0 511.0L1091.4 486.7H1026.7L1026.2 495.1C1025.8 501.2 1020.8 505.9 1014.7 506.0C1011.8 506.0 1009.1 504.9 1007.2 502.8C1005.2 500.7 1004.2 497.9 1004.4 495.1L1007.6 441.0H1069.4L1071.1 412.9H1009.2L1012.3 358.8C1012.7 352.7 1017.8 348.0 1023.8 347.9C1026.7 347.9 1029.4 349.0 1031.4 351.1C1033.3 353.2 1034.3 356.0 1034.1 358.8L1033.0 377.7L1097.7 377.7L1099.8 342.9C1100.1 337.7 1098.3 332.7 1094.8 329.0C1091.3 325.2 1086.4 323.1 1081.2 323.2Z"/><path d="M1210.8 441.3H1231.9C1249.6 441.1 1264.1 427.4 1265.3 409.8L1265.6 404.0L1266.5 388.9L1269.1 343.7C1269.5 338.3 1267.6 333.0 1263.9 329.1C1260.2 325.1 1255.1 322.9 1249.7 323.0H1126.5C1121.3 323.1 1117.0 327.1 1116.7 332.3L1106.3 511.0C1105.7 521.9 1107.0 531.6 1124.4 531.6V531.6H1151.6C1162.8 531.5 1172.1 522.7 1172.9 511.5L1173.9 493.6C1173.9 493.7 1173.9 493.7 1173.9 493.8C1173.9 493.6 1173.9 493.4 1173.9 493.1L1176.4 451.0C1176.4 451.0 1206.9 461.1 1208.5 516.7C1208.6 525.1 1215.5 531.8 1223.9 531.6H1265.5C1265.5 531.6 1282.3 467.9 1210.8 441.3ZM1181.3 365.7C1181.6 360.1 1186.1 355.6 1191.8 355.3C1195.4 355.2 1198.8 357.3 1200.4 360.6C1201.1 362.1 1201.4 363.8 1201.3 365.5L1199.0 405.2C1198.6 410.9 1193.9 415.3 1188.3 415.3H1178.4Z"/><path d="M1421.4 323.9H1309.5C1298.5 324.1 1289.5 332.6 1288.7 343.6L1279.0 511.0C1278.6 516.2 1280.4 521.2 1283.9 524.9C1287.5 528.7 1292.4 530.8 1297.5 530.7H1342.6L1347.0 453.6H1368.8L1364.4 530.7H1409.4C1420.4 530.6 1429.5 522.0 1430.2 511.0L1440.0 343.6C1440.3 338.5 1438.5 333.4 1435.0 329.7C1431.5 326.0 1426.5 323.9 1421.4 323.9ZM1348.6 427.3 1352.2 365.2C1352.6 359.2 1357.6 354.4 1363.7 354.3C1366.5 354.3 1369.3 355.5 1371.2 357.5C1373.2 359.6 1374.2 362.4 1374.0 365.2L1370.4 427.3Z"/><path d="M582.2 564.0H470.2C459.0 564.3 450.0 573.0 449.3 584.1L449.0 588.8C448.8 592.7 450.1 596.6 452.8 599.4C455.5 602.2 459.2 603.8 463.1 603.8H491.5L481.8 771.5H546.6L556.3 603.8H584.7C593.1 603.7 599.9 597.2 600.5 588.8L600.8 584.1C601.2 579.0 599.4 573.8 595.9 570.0C592.4 566.2 587.4 564.0 582.2 564.0Z"/><path d="M745.3 564.9H633.2C622.2 565.1 613.1 573.6 612.4 584.6L602.7 752.3C602.3 757.4 604.1 762.5 607.6 766.2C611.2 770.0 616.1 772.1 621.2 772.0H666.3L670.8 694.7H692.6L688.2 772.0H733.3C744.3 771.9 753.4 763.3 754.1 752.3L763.9 584.6C764.2 579.5 762.4 574.4 758.9 570.7C755.4 567.0 750.4 564.9 745.3 564.9ZM672.3 668.5 676.0 606.3C676.4 600.2 681.4 595.5 687.5 595.4C690.3 595.3 693.1 596.5 695.0 598.6C697.0 600.7 698.0 603.4 697.8 606.3L694.2 668.5Z"/><path d="M861.5 736.4C861.0 742.4 856.0 747.2 849.9 747.3C847.1 747.3 844.3 746.1 842.4 744.1C840.4 742.0 839.4 739.2 839.6 736.4L849.6 564.2H804.5C793.5 564.3 784.4 572.9 783.7 583.9L773.9 752.3C773.5 757.4 775.3 762.5 778.9 766.2C782.4 770.0 787.3 772.1 792.5 772.0H890.7C901.7 771.9 910.8 763.3 911.5 752.3L912.9 727.9H862.0Z"/><path d="M1095.4 738.0 1091.3 661.6H1032.3L1104.6 592.0C1113.2 585.8 1115.6 573.9 1109.9 564.9H1052.8C1052.8 564.9 1049.3 614.1 986.8 640.7L990.0 584.6C990.4 579.5 988.6 574.5 985.1 570.7C981.6 567.0 976.6 564.9 971.5 564.9H946.6C944.7 564.9 942.8 565.2 941.0 565.7C932.1 568.2 925.7 576.1 925.0 585.4L917.1 722.4H917.2L915.5 751.6C915.2 756.9 917.0 762.1 920.7 766.0C924.3 769.9 929.5 772.1 934.8 772.0H959.5C970.5 771.9 979.6 763.3 980.3 752.3L982.8 709.0C983.1 708.8 983.4 708.6 983.7 708.4L1024.5 694.8L1029.7 753.9C1029.3 759.1 1031.1 764.1 1034.6 767.9C1038.1 771.6 1043.1 773.7 1048.2 773.6H1104.2L1105.7 748.9C1102.8 748.9 1100.1 747.8 1098.2 745.7C1096.2 743.6 1095.2 740.8 1095.4 738.0Z"/></g> <g class="l"><path d="M598.5 323.2H486.6C475.6 323.3 466.5 331.9 465.8 342.9L456.0 511.0C455.7 516.2 457.5 521.2 461.0 524.9C464.5 528.7 469.4 530.8 474.6 530.7H586.5C597.5 530.6 606.5 522.0 607.3 511.0L608.1 497.3L608.7 486.7L611.4 441.0L613.0 412.9H538.4L536.7 441.0H546.0L542.8 497.3H543.1C541.8 502.4 537.2 505.9 531.9 506.0C529.1 506.0 526.4 504.9 524.4 502.8C522.5 500.7 521.5 497.9 521.7 495.1L529.6 358.8C530.0 352.7 535.0 348.0 541.1 347.9C544.0 347.9 546.7 349.0 548.6 351.1C550.6 353.2 551.6 356.0 551.4 358.8L550.3 377.7L615.0 377.7L617.0 342.9C617.4 337.7 615.6 332.7 612.1 329.0C608.6 325.2 603.6 323.1 598.5 323.2Z"/><path d="M768.7 323.9H656.9C645.9 324.1 636.8 332.6 636.0 343.6L626.3 511.0C626.0 516.2 627.8 521.2 631.3 524.9C634.8 528.7 639.7 530.8 644.9 530.7H689.9L694.4 453.6H716.2L711.7 530.7H756.8C767.8 530.6 776.8 522.0 777.6 511.0L787.3 343.6C787.7 338.5 785.9 333.4 782.3 329.7C778.8 326.0 773.9 323.9 768.7 323.9ZM695.9 427.3 699.5 365.2C699.9 359.2 704.9 354.4 711.0 354.3C713.9 354.3 716.6 355.5 718.6 357.5C720.5 359.6 721.5 362.4 721.3 365.2L717.7 427.3Z"/><path d="M884.8 495.1C884.4 501.2 879.3 505.9 873.2 506.0C870.4 506.0 867.7 504.9 865.7 502.8C863.8 500.7 862.8 497.9 863.0 495.1L872.9 323.2H827.9C816.9 323.3 807.8 331.9 807.1 342.9L797.3 511.0C797.0 516.2 798.8 521.2 802.3 524.9C805.8 528.7 810.7 530.8 815.9 530.7H913.9C924.9 530.6 934.0 522.0 934.7 511.0L936.2 486.7H885.3Z"/><path d="M1081.2 323.2H969.3C958.3 323.3 949.3 331.9 948.5 342.9L938.8 511.0C938.4 516.2 940.2 521.2 943.7 524.9C947.2 528.7 952.2 530.8 957.3 530.7H1069.2C1080.2 530.6 1089.3 522.0 1090.0 511.0L1091.4 486.7H1026.7L1026.2 495.1C1025.8 501.2 1020.8 505.9 1014.7 506.0C1011.8 506.0 1009.1 504.9 1007.2 502.8C1005.2 500.7 1004.2 497.9 1004.4 495.1L1007.6 441.0H1069.4L1071.1 412.9H1009.2L1012.3 358.8C1012.7 352.7 1017.8 348.0 1023.8 347.9C1026.7 347.9 1029.4 349.0 1031.4 351.1C1033.3 353.2 1034.3 356.0 1034.1 358.8L1033.0 377.7L1097.7 377.7L1099.8 342.9C1100.1 337.7 1098.3 332.7 1094.8 329.0C1091.3 325.2 1086.4 323.1 1081.2 323.2Z"/><path d="M1210.8 441.3H1231.9C1249.6 441.1 1264.1 427.4 1265.3 409.8L1265.6 404.0L1266.5 388.9L1269.1 343.7C1269.5 338.3 1267.6 333.0 1263.9 329.1C1260.2 325.1 1255.1 322.9 1249.7 323.0H1126.5C1121.3 323.1 1117.0 327.1 1116.7 332.3L1106.3 511.0C1105.7 521.9 1107.0 531.6 1124.4 531.6V531.6H1151.6C1162.8 531.5 1172.1 522.7 1172.9 511.5L1173.9 493.6C1173.9 493.7 1173.9 493.7 1173.9 493.8C1173.9 493.6 1173.9 493.4 1173.9 493.1L1176.4 451.0C1176.4 451.0 1206.9 461.1 1208.5 516.7C1208.6 525.1 1215.5 531.8 1223.9 531.6H1265.5C1265.5 531.6 1282.3 467.9 1210.8 441.3ZM1181.3 365.7C1181.6 360.1 1186.1 355.6 1191.8 355.3C1195.4 355.2 1198.8 357.3 1200.4 360.6C1201.1 362.1 1201.4 363.8 1201.3 365.5L1199.0 405.2C1198.6 410.9 1193.9 415.3 1188.3 415.3H1178.4Z"/><path d="M1421.4 323.9H1309.5C1298.5 324.1 1289.5 332.6 1288.7 343.6L1279.0 511.0C1278.6 516.2 1280.4 521.2 1283.9 524.9C1287.5 528.7 1292.4 530.8 1297.5 530.7H1342.6L1347.0 453.6H1368.8L1364.4 530.7H1409.4C1420.4 530.6 1429.5 522.0 1430.2 511.0L1440.0 343.6C1440.3 338.5 1438.5 333.4 1435.0 329.7C1431.5 326.0 1426.5 323.9 1421.4 323.9ZM1348.6 427.3 1352.2 365.2C1352.6 359.2 1357.6 354.4 1363.7 354.3C1366.5 354.3 1369.3 355.5 1371.2 357.5C1373.2 359.6 1374.2 362.4 1374.0 365.2L1370.4 427.3Z"/><path d="M582.2 564.0H470.2C459.0 564.3 450.0 573.0 449.3 584.1L449.0 588.8C448.8 592.7 450.1 596.6 452.8 599.4C455.5 602.2 459.2 603.8 463.1 603.8H491.5L481.8 771.5H546.6L556.3 603.8H584.7C593.1 603.7 599.9 597.2 600.5 588.8L600.8 584.1C601.2 579.0 599.4 573.8 595.9 570.0C592.4 566.2 587.4 564.0 582.2 564.0Z"/><path d="M745.3 564.9H633.2C622.2 565.1 613.1 573.6 612.4 584.6L602.7 752.3C602.3 757.4 604.1 762.5 607.6 766.2C611.2 770.0 616.1 772.1 621.2 772.0H666.3L670.8 694.7H692.6L688.2 772.0H733.3C744.3 771.9 753.4 763.3 754.1 752.3L763.9 584.6C764.2 579.5 762.4 574.4 758.9 570.7C755.4 567.0 750.4 564.9 745.3 564.9ZM672.3 668.5 676.0 606.3C676.4 600.2 681.4 595.5 687.5 595.4C690.3 595.3 693.1 596.5 695.0 598.6C697.0 600.7 698.0 603.4 697.8 606.3L694.2 668.5Z"/><path d="M861.5 736.4C861.0 742.4 856.0 747.2 849.9 747.3C847.1 747.3 844.3 746.1 842.4 744.1C840.4 742.0 839.4 739.2 839.6 736.4L849.6 564.2H804.5C793.5 564.3 784.4 572.9 783.7 583.9L773.9 752.3C773.5 757.4 775.3 762.5 778.9 766.2C782.4 770.0 787.3 772.1 792.5 772.0H890.7C901.7 771.9 910.8 763.3 911.5 752.3L912.9 727.9H862.0Z"/><path d="M1095.4 738.0 1091.3 661.6H1032.3L1104.6 592.0C1113.2 585.8 1115.6 573.9 1109.9 564.9H1052.8C1052.8 564.9 1049.3 614.1 986.8 640.7L990.0 584.6C990.4 579.5 988.6 574.5 985.1 570.7C981.6 567.0 976.6 564.9 971.5 564.9H946.6C944.7 564.9 942.8 565.2 941.0 565.7C932.1 568.2 925.7 576.1 925.0 585.4L917.1 722.4H917.2L915.5 751.6C915.2 756.9 917.0 762.1 920.7 766.0C924.3 769.9 929.5 772.1 934.8 772.0H959.5C970.5 771.9 979.6 763.3 980.3 752.3L982.8 709.0C983.1 708.8 983.4 708.6 983.7 708.4L1024.5 694.8L1029.7 753.9C1029.3 759.1 1031.1 764.1 1034.6 767.9C1038.1 771.6 1043.1 773.7 1048.2 773.6H1104.2L1105.7 748.9C1102.8 748.9 1100.1 747.8 1098.2 745.7C1096.2 743.6 1095.2 740.8 1095.4 738.0Z"/></g> </svg></h1>
+<p class="hero-sub">Crie um grupo, mande o convite e pronto: vocês conversam, transmitem o jogo, assistem vídeo e jogam RPG juntos.</p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px 20px">
+<a href="https://app.galeratalkapp.com.br/app" class="btn btn-cta" style="display: inline-flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 30px; border-radius: 999px; background: #F201A0; color: #000; text-decoration: none; font-weight: 600; font-size: 18px">Entrar no App
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+</a></div>
+<div class="hero-dl">
+<p>Baixe o app</p>
+<div>
+<a class="btn btn-ghost" href="https://app.galeratalkapp.com.br/download/windows"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801"/></svg>Windows</a>
+<a class="btn btn-ghost" href="https://app.galeratalkapp.com.br/download/mac"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>Mac</a>
+<a class="btn btn-ghost" href="https://app.galeratalkapp.com.br/app"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 19a9 9 0 0 1 18 0z"/><path d="M7.2 8.6L5.2 5M16.8 8.6L18.8 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/><circle cx="8.8" cy="15" r="1.2" fill="#262626"/><circle cx="15.2" cy="15" r="1.2" fill="#262626"/></svg>Android</a>
+<a class="btn btn-ghost" href="https://app.galeratalkapp.com.br/instalar"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>iPhone</a>
+</div>
+</div>
+</div>
+
+</section>
+</div>
+<div class="abertura-vao" aria-hidden="true"></div>
+</div>
+
+<section data-gl="1" class="stk-host" aria-label="Dúvidas rápidas" style="border-top: 4px solid #000; border-bottom: 4px solid #000; background: #000">
+<div style="max-width: 1160px; margin: 0 auto; padding: 56px clamp(20px, 5vw, 48px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 40px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-family: Poppins, system-ui, sans-serif; font-size: 22px; font-weight: 600; letter-spacing: -0.01em">Precisa instalar?</h2>
+<p style="margin: 0; color: #C4C3CC">Não. O GaleraTalkApp abre direto no navegador. Mas, se preferir, você também pode instalar o programa no Windows ou no Mac.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-family: Poppins, system-ui, sans-serif; font-size: 22px; font-weight: 600; letter-spacing: -0.01em">Quem entra no meu grupo?</h2>
+<p style="margin: 0; color: #C4C3CC">Só quem você convidar. Todo grupo é fechado por convite, com até 50 pessoas no grupo e até 10 em cada sala de voz.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-family: Poppins, system-ui, sans-serif; font-size: 22px; font-weight: 600; letter-spacing: -0.01em">Pra onde vai minha voz e minha tela?</h2>
+<p style="margin: 0; color: #C4C3CC">Direto pros seus amigos. A voz e a transmissão usam ligação direta entre vocês, sem passar por um servidor no meio.</p>
+</div>
+</div>
+</section>
+
+<section data-gl="1" class="stk-host" id="recursos" style="max-width: 1160px; margin: 0 auto; padding: 96px clamp(20px, 5vw, 48px); display: flex; flex-direction: column; gap: 48px">
+<div style="display: flex; flex-direction: column; gap: 12px; max-width: 640px">
+<p style="margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #FFCD01">Recursos</p>
+<h2 class="gt-titulo" style="margin: 0; font-family: Poppins, system-ui, sans-serif; font-size: clamp(30px, 4vw, 44px); font-weight: 700; line-height: 1.02; letter-spacing: -0.02em; text-wrap: balance">Tudo o que a call precisa, no mesmo lugar.</h2>
+</div>
+<div style="position: relative; padding-bottom: clamp(20px, 5vw, 56px)">
+<div style="width: 90%; border: 1px solid #3A3A3A; border-radius: 14px; overflow: hidden; background: #262626; box-shadow: 12px 14px 0 #FFCD01">
+<div aria-hidden="true" style="display: flex; align-items: center; gap: 7px; padding: 10px 14px; border-bottom: 1px solid #3A3A3A">
+<span style="width: 10px; height: 10px; border-radius: 50%; background: #55555C"></span>
+<span style="width: 10px; height: 10px; border-radius: 50%; background: #55555C"></span>
+<span style="width: 10px; height: 10px; border-radius: 50%; background: #55555C"></span>
+<span style="margin-left: 10px; padding: 3px 14px; border-radius: 999px; background: #1E1E1E; color: #AFAEB9; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">app.galeratalkapp.com.br</span>
+</div>
+<div class="gm-desk" role="img" aria-label="Tela do GaleraTalkapp no computador: grupo com canais, sala de voz conectada e a conversa chegando">
+<div class="gm-rail"><span class="gm-logo"><svg viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" rx="230" fill="#F201A0"/><g transform="translate(132 268.8) scale(7.6)" fill="none" stroke="#002C82" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M24 0H76C89 0 95 7 97 19L100 43C101.5 55 95 64 85 64C78 64 74.5 60.5 70.5 55L67 50C64.5 46.5 61.5 45 57.5 45H42.5C38.5 45 35.5 46.5 33 50L29.5 55C25.5 60.5 22 64 15 64C5 64 -1.5 55 0 43L3 19C5 7 11 0 24 0Z"/><path d="M25 16.5V33.5M16.5 25H33.5"/></g></svg></span><span class="gm-grp">GD</span><span class="gm-plus">+</span><span class="gm-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span></div>
+<div class="gm-body">
+<aside class="gm-side"><div class="gm-gname">Galera da Madrugada<small>4 pessoas online</small></div>
+<p class="gm-sec">Conversas</p><div class="gm-ch on"># geral</div><div class="gm-ch"># rpg</div>
+<p class="gm-sec">Salas de voz</p><div class="gm-ch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg> Sala de voz <i class="gm-cnt">3/10</i></div>
+<div class="gm-vu"><span class="gm-av gm-talk" style="background:#F201A0">M</span>Mayara</div><div class="gm-vu"><span class="gm-av gm-talk2" style="background:#5b8cff">L</span>Léo</div><div class="gm-vu"><span class="gm-av " style="background:#ffb02e">D</span>Dani</div>
+<div class="gm-music"><span>♪ Música</span><span>▾</span></div>
+<div class="gm-voice"><b>● Voz conectada</b><small>Sala de voz · Galera da Madrugada</small></div>
+<div class="gm-bar"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg></span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M15 8l4 4-4 4M19 12H9"/></svg></span></div></aside>
+<main class="gm-main"><div class="gm-head"><b># geral</b><small>Galera da Madrugada</small><span class="gm-acts"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></i><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.6c2 .7 3.2 2.5 3.5 5.4"/></svg></i></span></div>
+<div class="gm-strip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg> Sala de voz <span class="gm-pill"><span class="gm-av gm-talk" style="background:#F201A0">M</span>Mayara</span><span class="gm-pill"><span class="gm-av gm-talk2" style="background:#5b8cff">L</span>Léo</span><span class="gm-pill"><span class="gm-av " style="background:#ffb02e">D</span>Dani</span><span class="gm-ok">● Conectado · direto</span></div>
+<div class="gm-msgs"><p class="gm-day">Hoje</p><div class="gm-msg gm-m1"><span class="gm-av " style="background:#F201A0">M</span><div><b style="color:#F201A0">Mayara</b> <small>21:58</small><p>Bora jogar hoje? 🎮</p></div></div><div class="gm-msg gm-m2"><span class="gm-av " style="background:#5b8cff">L</span><div><b style="color:#5b8cff">Léo</b> <small>21:58</small><p>Bora! Levo o mapa novo do RPG</p></div></div><div class="gm-msg gm-m3"><span class="gm-av " style="background:#ffb02e">D</span><div><b style="color:#ffb02e">Dani</b> <small>21:59</small><p>Tô entrando na sala de voz</p></div></div><div class="gm-msg gm-m4"><span class="gm-av " style="background:#F201A0">M</span><div><b style="color:#F201A0">Mayara</b> <small>21:59</small><p>Fechou! Vou transmitir a tela 🖥️</p></div></div><div class="gm-typing">Léo está digitando<i></i><i></i><i></i></div></div>
+<div class="gm-input">Mensagem em #geral…</div></main>
+<aside class="gm-mem"><p class="gm-sec">Membros — 4</p><div class="gm-vu"><span class="gm-av " style="background:#F201A0">M</span>Mayara</div><div class="gm-vu"><span class="gm-av " style="background:#5b8cff">L</span>Léo</div><div class="gm-vu"><span class="gm-av " style="background:#ffb02e">D</span>Dani</div><div class="gm-vu"><span class="gm-av " style="background:#3ECF8E">L</span>Lari</div></aside>
+</div></div>
+</div>
+<div style="position: absolute; right: 0; bottom: 0; width: 21%; min-width: 96px; border: clamp(3px, 0.5vw, 7px) solid #0E0E10; border-radius: clamp(14px, 2.4vw, 30px); overflow: hidden; background: #1E1E1E; box-shadow: 0 24px 50px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px #3A3A3A">
+<div class="gm-phone" role="img" aria-label="Tela de conversa do GaleraTalkapp no celular, com as mensagens chegando">
+<div class="gp-head"><b># geral</b><span>● 4 online</span></div>
+<div class="gp-msgs"><div class="gp-in gp-m1"><small>Lari</small><p>bora jogar hoje? 🎮</p></div><div class="gp-in gp-m2"><small>Dani</small><p>já tô na sala de voz!</p></div><div class="gp-out gp-m3"><p>entrando agora 🚀</p></div><div class="gp-in gp-m4"><small>Lari</small><p>compartilha a tela pra gente ver o mapa</p></div><div class="gp-out gp-m5"><p>pronto, tá ao vivo 🔴</p></div><div class="gp-in gp-m6"><small>Dani</small><p>ficou lindo! 🤩</p></div></div>
+<div class="gp-input"><span>Escreva uma mensagem…</span><span class="gp-send">➤</span></div></div>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: 20px">
+<div style="padding: 8px 0; display: flex; flex-direction: column; gap: 12px">
+<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFCD01" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg>
+<h3 style="margin: 0; font-family: Poppins, system-ui, sans-serif; font-size: 22px; font-weight: 600">Várias telas no palco</h3>
+<p style="margin: 0; color: #C4C3CC">Mais de uma pessoa transmite ao mesmo tempo na mesma sala, em até 4K.</p>
+</div>
+<div style="padding: 8px 0; display: flex; flex-direction: column; gap: 12px">
+<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFCD01" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><path d="M10 8.5l5.5 3.5-5.5 3.5z"></path></svg>
+<h3 style="margin: 0; font-family: Poppins, system-ui, sans-serif; font-size: 22px; font-weight: 600">Assistir junto</h3>
+<p style="margin: 0; color: #C4C3CC">Cole um link do YouTube ou de outro site e o vídeo aparece no palco pra todo mundo, sem ninguém precisar fazer login.</p>
+</div>
+<div style="padding: 8px 0; display: flex; flex-direction: column; gap: 12px">
+<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFCD01" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="17" cy="16" r="3"></circle></svg>
+<h3 style="margin: 0; font-family: Poppins, system-ui, sans-serif; font-size: 22px; font-weight: 600">Caixa de música</h3>
+<p style="margin: 0; color: #C4C3CC">Links do YouTube e do Spotify tocando pra call inteira.</p>
+</div>
+<div style="padding: 8px 0; display: flex; flex-direction: column; gap: 12px">
+<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFCD01" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"></path></svg>
+<h3 style="margin: 0; font-family: Poppins, system-ui, sans-serif; font-size: 22px; font-weight: 600">Canais de texto e de voz</h3>
+<p style="margin: 0; color: #C4C3CC">Organize o grupo do seu jeito.</p>
+</div>
+</div>
+</section>
+
+<section data-gl="1" class="stk-host" id="rpg" style="border-top: 4px solid #000; border-bottom: 4px solid #000">
+<div style="max-width: 1160px; margin: 0 auto; padding: 96px clamp(20px, 5vw, 48px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 56px; align-items: center">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<p style="margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #FFCD01">Mesa de RPG</p>
+<h2 class="gt-titulo" style="margin: 0; font-family: Poppins, system-ui, sans-serif; font-size: clamp(30px, 4vw, 44px); font-weight: 700; line-height: 1.02; letter-spacing: -0.02em; text-wrap: balance">Todo grupo novo já vem com a mesa montada.</h2>
+<p style="margin: 0; color: #C4C3CC; max-width: 500px">O canal de RPG está lá desde o primeiro minuto. É só chamar os jogadores e rolar a iniciativa.</p>
+<ul style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 14px 24px">
+<li style="display: flex; align-items: center; gap: 12px; font-weight: 500"><span style="width: 8px; height: 8px; border-radius: 2px; background: #F201A0; flex: none"></span>Dados 3D</li>
+<li style="display: flex; align-items: center; gap: 12px; font-weight: 500"><span style="width: 8px; height: 8px; border-radius: 2px; background: #FFCD01; flex: none"></span>Mapa com grade</li>
+<li style="display: flex; align-items: center; gap: 12px; font-weight: 500"><span style="width: 8px; height: 8px; border-radius: 2px; background: #FFCD01; flex: none"></span>Fichas d20</li>
+<li style="display: flex; align-items: center; gap: 12px; font-weight: 500"><span style="width: 8px; height: 8px; border-radius: 2px; background: #F201A0; flex: none"></span>Ordem de iniciativa</li>
+</ul>
+</div>
+<div aria-hidden="true" style="display: flex; flex-wrap: wrap; gap: 16px">
+<div style="flex: 3 1 260px; aspect-ratio: 4 / 3; border-radius: 16px; border: 1px solid #3A3A3A; background-color: #262626; background-image: linear-gradient(#3A3A3A 1px, transparent 1px), linear-gradient(90deg, #3A3A3A 1px, transparent 1px); background-size: 40px 40px; position: relative; overflow: hidden">
+<span style="position: absolute; left: 44px; top: 44px; width: 32px; height: 32px; border-radius: 50%; background: #F201A0; border: 2px solid #191919"></span>
+<span style="position: absolute; left: 124px; top: 84px; width: 32px; height: 32px; border-radius: 50%; background: #FFCD01; border: 2px solid #191919"></span>
+<span style="position: absolute; left: 84px; top: 164px; width: 32px; height: 32px; border-radius: 50%; background: #FFE27A; border: 2px solid #191919"></span>
+<span style="position: absolute; left: 204px; top: 124px; width: 72px; height: 72px; border-radius: 8px; background: #3A0A2C; border: 2px solid #F201A0"></span>
+<svg width="72" height="72" viewBox="0 0 48 48" style="position: absolute; right: 16px; bottom: 16px"><path d="M24 3l18 10.5v21L24 45 6 34.5v-21z" fill="#F4F4F6" stroke="#191919" stroke-width="2" stroke-linejoin="round"></path><path d="M24 3v9M6 13.5l9 5M42 13.5l-9 5M24 45v-9M6 34.5l9-4M42 34.5l-9-4M15 18.5L24 12l9 6.5-3 12H18z" fill="none" stroke="#191919" stroke-width="1.4" stroke-linejoin="round"></path><text x="24" y="27" text-anchor="middle" font-family="Poppins, sans-serif" font-weight="700" font-size="10" fill="#191919">20</text></svg>
+</div>
+<div style="flex: 1 1 160px; border-radius: 16px; border: 1px solid #3A3A3A; background: #262626; padding: 16px; display: flex; flex-direction: column; gap: 8px; font-size: 14px">
+<span style="font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #AFAEB9">Iniciativa</span>
+<span style="display: flex; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 8px; background: #353535; color: #F4F4F6; font-weight: 500"><span>Maga</span><span>19</span></span>
+<span style="display: flex; justify-content: space-between; gap: 8px; padding: 8px 10px; color: #C4C3CC"><span>Ladino</span><span>15</span></span>
+<span style="display: flex; justify-content: space-between; gap: 8px; padding: 8px 10px; color: #C4C3CC"><span>Ogro</span><span>12</span></span>
+<span style="display: flex; justify-content: space-between; gap: 8px; padding: 8px 10px; color: #C4C3CC"><span>Clériga</span><span>8</span></span>
+</div>
+</div>
+</div>
+</section>
+
+<section data-gl="1" class="stk-host" id="perfil" style="max-width: 1160px; margin: 0 auto; padding: 96px clamp(20px, 5vw, 48px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 56px; align-items: center">
+<div aria-hidden="true" class="gt-card" style="max-width: 380px; width: 100%; justify-self: center; overflow: hidden">
+<div style="height: 120px; background: linear-gradient(120deg, #F201A0, #09307F)"></div>
+<div style="padding: 0 24px 24px; display: flex; flex-direction: column; gap: 10px">
+<span style="width: 88px; height: 88px; margin-top: -44px; border-radius: 50%; background: #353535; border: 4px solid #000; outline: 3px solid #FFCD01; display: flex; align-items: center; justify-content: center; font-family: Poppins, system-ui, sans-serif; font-weight: 700; font-size: 32px; color: #F4F4F6">C</span>
+<span style="font-family: Poppins, system-ui, sans-serif; font-weight: 700; font-size: 24px; color: #FFCD01">crystal</span>
+<span style="display: flex; align-items: center; gap: 8px; color: #C4C3CC; font-size: 15px"><span style="width: 10px; height: 10px; border-radius: 50%; background: #7BE0A4; flex: none"></span>Na call, jogando com a galera</span>
+<span style="margin-top: 6px; padding: 10px 12px; border-radius: 10px; background: #2E2E2E; font-size: 14px; color: #C4C3CC; display: flex; justify-content: space-between; gap: 12px"><span>Código de amigo</span><span style="color: #F4F4F6; font-weight: 600; letter-spacing: 0.06em">K7P2Q</span></span>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 20px">
+<p style="margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #FFCD01">Perfil</p>
+<h2 class="gt-titulo" style="margin: 0; font-family: Poppins, system-ui, sans-serif; font-size: clamp(30px, 4vw, 44px); font-weight: 700; line-height: 1.02; letter-spacing: -0.02em; text-wrap: balance">Um perfil com a sua cara.</h2>
+<p style="margin: 0; color: #C4C3CC; max-width: 500px">Foto animada, capa, status e a cor do seu nome. Escolha um tema em degradê, coloque uma moldura no avatar e passe seu código de amigo curtinho pra quem quiser te adicionar.</p>
+</div>
+</section>
+
+<section data-gl="1" class="stk-host" style="max-width: 1160px; margin: 0 auto; padding: 0 clamp(20px, 5vw, 48px) 96px">
+<div style="padding: clamp(24px, 4vw, 48px) 0; display: flex; flex-direction: column; align-items: center; gap: 24px; text-align: center">
+<h2 class="gt-titulo" style="margin: 0; font-family: Poppins, system-ui, sans-serif; font-size: clamp(32px, 4.6vw, 52px); font-weight: 700; line-height: 1.02; letter-spacing: -0.02em; max-width: 720px; text-wrap: balance">Chama a galera. A sala fica pronta em um minuto.</h2>
+<a href="https://app.galeratalkapp.com.br/app" class="btn btn-cta" style="display: inline-flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 30px; border-radius: 999px; background: #F201A0; color: #000; text-decoration: none; font-weight: 600; font-size: 18px">Entrar no GaleraTalkApp
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+</a>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 8px">
+<p style="margin: 0; color: #C4C3CC">Baixe o app</p>
+<div class="dl-grid" style="display: grid; grid-template-rows: repeat(2, auto); grid-auto-flow: column; justify-content: center; gap: 12px">
+<a class="btn btn-ghost" href="https://app.galeratalkapp.com.br/download/windows" style="display: inline-flex; align-items: center; gap: 9px; min-height: 48px; padding: 0 22px; border-radius: 999px; border: 2px solid #FFFFFF; color: #FFFFFF; text-decoration: none; font-weight: 600"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801"/></svg>Baixar para Windows</a>
+<a class="btn btn-ghost" href="https://app.galeratalkapp.com.br/app" style="display: inline-flex; align-items: center; gap: 9px; min-height: 48px; padding: 0 22px; border-radius: 999px; border: 2px solid #FFFFFF; color: #FFFFFF; text-decoration: none; font-weight: 600"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 19a9 9 0 0 1 18 0z"/><path d="M7.2 8.6L5.2 5M16.8 8.6L18.8 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/><circle cx="8.8" cy="15" r="1.2" fill="#262626"/><circle cx="15.2" cy="15" r="1.2" fill="#262626"/></svg>Baixar para Android</a>
+<a class="btn btn-ghost" href="https://app.galeratalkapp.com.br/download/mac" style="display: inline-flex; align-items: center; gap: 9px; min-height: 48px; padding: 0 22px; border-radius: 999px; border: 2px solid #FFFFFF; color: #FFFFFF; text-decoration: none; font-weight: 600"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>Baixar para Mac</a>
+<a class="btn btn-ghost" href="https://app.galeratalkapp.com.br/instalar" style="display: inline-flex; align-items: center; gap: 9px; min-height: 48px; padding: 0 22px; border-radius: 999px; border: 2px solid #FFFFFF; color: #FFFFFF; text-decoration: none; font-weight: 600"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>Baixar para iPhone</a>
+</div>
+<p style="margin: 0; max-width: 620px; font-size: 13px; color: #AFAEB9; text-wrap: pretty">O programa ainda não tem assinatura digital. No Windows, se aparecer “O Windows protegeu o computador”, clique em “Mais informações” e depois em “Executar assim mesmo”. No Mac, na primeira vez abra Ajustes do Sistema, vá em Privacidade e Segurança e clique em “Abrir Mesmo Assim”.</p>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 8px">
+<button id="lpInstall" class="btn btn-ghost" type="button" style="display: none; align-items: center; gap: 9px; min-height: 48px; padding: 0 22px; border-radius: 999px; border: 1.5px solid #555555; background: none; color: #F4F4F6; font: inherit; font-weight: 600; cursor: pointer">Instalar no celular</button>
+</div>
+</div>
+</section>
+
+</main>
+<footer data-gl="1" style="border-top: 4px solid #000; background: #000">
+<div style="max-width: 1160px; margin: 0 auto; padding: 32px clamp(20px, 5vw, 48px) 48px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 40px; font-size: 14px; color: #AFAEB9">
+<p style="margin: 0; max-width: 560px">Tem menos de 18 anos? Não compartilhe informações pessoais com quem você não conhece.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center">
+<a href="https://app.galeratalkapp.com.br/app" style="padding: 12px 0">Termos de Uso</a>
+<a href="/privacidade" style="padding: 12px 0">Política de Privacidade</a>
+<a href="#" data-abrir-cookies style="padding: 12px 0">Cookies</a>
+<span>GaleraTalkApp · 2026</span>
+<span>App desenvolvido por Mayara Andrade</span>
+<svg width="24" height="17" viewBox="0 0 28 20" role="img" aria-label="Bandeira do Brasil" style="border-radius: 3px; flex: none"><rect width="28" height="20" fill="#009C3B"></rect><path d="M14 2.5L25 10 14 17.5 3 10z" fill="#FFDF00"></path><circle cx="14" cy="10" r="4.4" fill="#002776"></circle><path d="M9.8 9.2c3-.7 6.2-.1 8.5 1.7" stroke="#FFFFFF" stroke-width="0.9" fill="none"></path></svg>
+</div>
+</div>
+</footer>
+
+<div id="lpG1" aria-hidden="true" style="position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none; opacity: 0; mix-blend-mode: screen"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M5 3v17l4.6-4.2 3 6.6 2.6-1.2-3-6.5 6.3-.3z" fill="#FFCD01"></path></svg></div>
+<div id="lpG2" aria-hidden="true" style="position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none; opacity: 0; mix-blend-mode: screen"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M5 3v17l4.6-4.2 3 6.6 2.6-1.2-3-6.5 6.3-.3z" fill="#F201A0"></path></svg></div>
+<div id="lpBar" aria-hidden="true" style="position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none; opacity: 0; height: 3px; width: 24px; background: #F201A0; mix-blend-mode: screen"></div>
+</div>
+<button type="button" class="musica" id="gtMusica" aria-pressed="false" aria-label="Tocar música de fundo" title="Música de fundo">
+<svg class="m-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"></path><path d="m22 9-6 6M16 9l6 6"></path></svg>
+<svg class="m-on" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"></path></svg>
+<span class="m-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+<span class="m-txt">Música</span>
+</button>
+<audio id="gtAudio" src="/site/musica-landing.mp3" preload="none" loop></audio>
+<script>
+// música de fundo só nesta página. Os navegadores bloqueiam som automático, então ela começa no primeiro toque/clique/tecla da pessoa;
+// se a pessoa pausar no botão, a escolha fica guardada neste navegador e a música não volta a tocar sozinha.
+(function () {
+  var b = document.getElementById('gtMusica'), a = document.getElementById('gtAudio'); if (!b || !a) return;
+  var KEY = 'gt_musica_off', querTocar = true, pausadaPorAba = false;
+  a.volume = 0.35;
+  try { if (localStorage.getItem(KEY) === '1') querTocar = false; } catch (e) {}
+  function ui(on) { b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.setAttribute('aria-label', on ? 'Pausar música de fundo' : 'Tocar música de fundo'); }
+  function tocar() { var p = a.play(); if (p && p.then) p.then(function () { ui(true); }, function () { ui(false); }); else ui(true); }
+  function primeiroToque(e) { if (e && e.target && b.contains(e.target)) return; /* o próprio botão decide */ off(); if (querTocar && a.paused) tocar(); }
+  function off() { ['pointerdown', 'touchend'].forEach(function (ev) { document.removeEventListener(ev, primeiroToque, true); }); }
+  ['pointerdown', 'touchend'].forEach(function (ev) { document.addEventListener(ev, primeiroToque, true); }); // só mouse/toque: tecla não toca música (não brigar com leitor de tela)
+  if (querTocar) { var p = a.play(); if (p && p.then) p.then(function () { ui(true); off(); }, function () {}); }
+  b.addEventListener('click', function (e) {
+    e.stopPropagation(); off();
+    if (a.paused) { querTocar = true; try { localStorage.removeItem(KEY); } catch (x) {} tocar(); }
+    else { querTocar = false; a.pause(); ui(false); try { localStorage.setItem(KEY, '1'); } catch (x) {} }
+  });
+  // aba em segundo plano: pausa e volta quando a pessoa retorna
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { if (!a.paused) { pausadaPorAba = true; a.pause(); } }
+    else if (pausadaPorAba) { pausadaPorAba = false; if (querTocar) tocar(); }
+  });
+  a.addEventListener('pause', function () { if (!pausadaPorAba) ui(false); });
+})();
+</script>
+<script>
+class DCLogic {}
+class Component extends DCLogic {
+componentDidMount() {
+this.startLines();
+this.startGlitch();
+}
+componentWillUnmount() {
+if (this.io) this.io.disconnect();
+if (this.offGlitch) this.offGlitch();
+this.stopped = true;
+if (this.raf) cancelAnimationFrame(this.raf);
+if (this.ro) this.ro.disconnect();
+}
+startGlitch() {
+var self = this, root = this.root;
+if (!root || this.glitchOn) return;
+this.glitchOn = true;
+var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// o conteúdo aparece em fade ao rolar a página
+var secs = root.querySelectorAll('[data-gl]');
+if (!calm && window.IntersectionObserver) {
+var fired = false;
+function show(el) { el.classList.remove('fd-wait'); el.classList.add('fd-in'); }
+this.io = new IntersectionObserver(function (list) {
+fired = true;
+list.forEach(function (en) { if (en.isIntersecting) { show(en.target); self.io.unobserve(en.target); } });
+}, { threshold: 0.12 });
+secs.forEach(function (el) { el.classList.add('fd-wait'); self.io.observe(el); });
+setTimeout(function () { if (!fired) secs.forEach(show); }, 1500); // se o navegador não avisar, mostra tudo
+}
+// cursor: sem glitch — só a seta com contorno roxo (cursor.svg)
+}
+startLines() {
+var self = this;
+var cv = this.canvas;
+if (!cv || this.started) return;
+this.started = true;
+var ctx = cv.getContext('2d');
+var W = 0, H = 0;
+var CELL = 14, SCALE = 300, STEP = 0.3;
+var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function field(x, y, t) {
+return Math.sin(x * 1.1 + t * 0.21) * Math.cos(y * 1.3 - t * 0.17)
++ 0.6 * Math.sin((x + y) * 0.8 + t * 0.13)
++ 0.5 * Math.cos(x * 0.6 - y * 1.7 + t * 0.11)
++ 0.35 * Math.sin(x * 2.1 - y * 0.4 - t * 0.09);
+}
+function resize() {
+var dpr = Math.min(window.devicePixelRatio || 1, 2);
+W = cv.clientWidth; H = cv.clientHeight;
+cv.width = Math.max(1, Math.round(W * dpr));
+cv.height = Math.max(1, Math.round(H * dpr));
+ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+function draw(t) {
+if (!W || !H) return;
+var cols = Math.ceil(W / CELL), rows = Math.ceil(H / CELL);
+var v = [], i, j;
+for (j = 0; j <= rows; j++) {
+var row = new Float32Array(cols + 1);
+for (i = 0; i <= cols; i++) row[i] = field(i * CELL / SCALE, j * CELL / SCALE, t);
+v.push(row);
+}
+ctx.clearRect(0, 0, W, H);
+ctx.beginPath();
+for (j = 0; j < rows; j++) {
+for (i = 0; i < cols; i++) {
+var a = v[j][i], b = v[j][i + 1], c = v[j + 1][i + 1], d = v[j + 1][i];
+var lo = Math.min(a, b, c, d), hi = Math.max(a, b, c, d);
+var x0 = i * CELL, y0 = j * CELL;
+for (var L = Math.ceil(lo / STEP) * STEP; L < hi; L += STEP) {
+var p = [];
+if ((a < L) !== (b < L)) p.push(x0 + CELL * (L - a) / (b - a), y0);
+if ((b < L) !== (c < L)) p.push(x0 + CELL, y0 + CELL * (L - b) / (c - b));
+if ((d < L) !== (c < L)) p.push(x0 + CELL * (L - d) / (c - d), y0 + CELL);
+if ((a < L) !== (d < L)) p.push(x0, y0 + CELL * (L - a) / (d - a));
+for (var k = 0; k + 3 < p.length; k += 4) {
+ctx.moveTo(p[k], p[k + 1]);
+ctx.lineTo(p[k + 2], p[k + 3]);
+}
+}
+}
+}
+ctx.lineWidth = 1.2;
+ctx.lineCap = 'round';
+ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+ctx.stroke();
+}
+resize();
+draw(0);
+if (window.ResizeObserver) {
+this.ro = new ResizeObserver(function () { resize(); draw(self.lastT || 0); });
+this.ro.observe(cv);
+}
+if (still) return;
+var last = 0;
+function loop(now) {
+if (self.stopped) return;
+self.raf = requestAnimationFrame(loop);
+if (now - last < 33) return;
+last = now;
+self.lastT = now / 1000 * 0.9;
+draw(self.lastT);
+}
+this.raf = requestAnimationFrame(loop);
+}
+renderVals() {
+var self = this;
+if (!this.setCanvas) {
+this.setCanvas = function (el) {
+self.canvas = el;
+if (el) self.startLines();
+};
+}
+if (!this.setRoot) {
+this.setRoot = function (el) { self.root = el; if (el) self.startGlitch(); };
+this.setG1 = function (el) { self.g1 = el; };
+this.setG2 = function (el) { self.g2 = el; };
+this.setBar = function (el) { self.bar = el; };
+}
+return { setCanvas: this.setCanvas, setRoot: this.setRoot, setG1: this.setG1, setG2: this.setG2, setBar: this.setBar };
+}
+}
+(function () {
+var c = new Component(), $ = function (id) { return document.getElementById(id); };
+c.canvas = $('lpCanvas'); c.root = $('lpRoot'); c.g1 = $('lpG1'); c.g2 = $('lpG2'); c.bar = $('lpBar');
+c.startLines(); c.startGlitch();
+})();
+// instalar como app no celular (Android/Chrome oferece o botão; no iPhone é pelo Compartilhar)
+(function () {
+var btn = document.getElementById('lpInstall'), ask = null;
+if (!btn) return;
+window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ask = e; btn.style.display = 'inline-flex'; });
+btn.addEventListener('click', function () { if (!ask) return; ask.prompt(); ask = null; btn.style.display = 'none'; });
+window.addEventListener('appinstalled', function () { btn.style.display = 'none'; });
+})();
+</script>
+<script>
+// aberta dentro do portfólio (mayaraandradeportfolio.com.br/galeratalk): os botões do app levam pra /galeratalk/app no mesmo domínio
+(function () {
+  if (window.top === window) return;
+  var P = 'https://mayaraandradeportfolio.com.br', anc = location.ancestorOrigins ? [].slice.call(location.ancestorOrigins) : [];
+  if (anc.indexOf(P) < 0 && (document.referrer || '').indexOf(P) !== 0) return;
+  document.querySelectorAll('a[href="https://app.galeratalkapp.com.br/app"],a[href^="/app?"],a[href^="https://app.galeratalkapp.com.br/app"]').forEach(function (a) { a.href = P + '/galeratalk/app'; a.target = '_top'; });
+})();
+</script>
+<script src="/cookie-consent.js" defer></script>
+</body>
+</html>
